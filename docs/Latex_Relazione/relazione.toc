@@ -1,0 +1,24 @@
+\babel@toc {italian}{}\relax 
+\babel@toc {italian}{}\relax 
+\contentsline {section}{\numberline {1}Introduzione}{2}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Specifiche generali}{2}{subsection.1.1}%
+\contentsline {subsubsection}{\numberline {1.1.1}Protocollo START-DONE}{2}{subsubsection.1.1.1}%
+\contentsline {subsubsection}{\numberline {1.1.2}Protocollo di RESET}{2}{subsubsection.1.1.2}%
+\contentsline {subsection}{\numberline {1.2}Operazioni supportate}{3}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Interfaccia del componente}{4}{subsection.1.3}%
+\contentsline {section}{\numberline {2}Architettura}{5}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Macchina a Stati Finiti (FSM)}{7}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Datapath}{9}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Struttura del Codice VHDL}{10}{subsection.2.3}%
+\contentsline {subsubsection}{\numberline {2.3.1}Sottomoduli combinatori}{10}{subsubsection.2.3.1}%
+\contentsline {subsubsection}{\numberline {2.3.2}Modello a tre processi}{10}{subsubsection.2.3.2}%
+\contentsline {subsubsection}{\numberline {2.3.3}Segnali di selezione e Flag di controllo}{11}{subsubsection.2.3.3}%
+\contentsline {subsubsection}{\numberline {2.3.4}Schema RTL}{12}{subsubsection.2.3.4}%
+\contentsline {section}{\numberline {3}Risultati Sperimentali}{13}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Simulazioni}{13}{subsection.3.1}%
+\contentsline {subsubsection}{\numberline {3.1.1}Simulazione Comportamentale (Behavioural)}{15}{subsubsection.3.1.1}%
+\contentsline {subsubsection}{\numberline {3.1.2}Simulazione Temporale (Post-Implementation Timing)}{17}{subsubsection.3.1.2}%
+\contentsline {subsection}{\numberline {3.2}Sintesi e Implementazione}{18}{subsection.3.2}%
+\contentsline {subsubsection}{\numberline {3.2.1}Utilizzo Risorse (Area)}{18}{subsubsection.3.2.1}%
+\contentsline {subsubsection}{\numberline {3.2.2}Analisi Temporale (Timing)}{18}{subsubsection.3.2.2}%
+\contentsline {section}{\numberline {4}Conclusioni}{19}{section.4}%

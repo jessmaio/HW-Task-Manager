@@ -1,0 +1,755 @@
+\documentclass[11pt, a4paper]{article}
+
+\usepackage[italian]{babel}
+% Impostazione margini per A4
+\usepackage[top=2cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\setlength{\headheight}{33pt}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{pdflscape} % Permette di girare singole pagine in orizzontale
+\usepackage[colorlinks=true, allcolors=black]{hyperref}
+\usepackage{parskip} 
+\usepackage{titlesec}
+\titlespacing*{\section}{0pt}{25pt plus 4pt minus 2pt}{12pt plus 2pt minus 2pt}
+\titlespacing*{\subsection}{0pt}{20pt plus 4pt minus 2pt}{10pt plus 2pt minus 2pt}
+\titlespacing*{\subsubsection}{0pt}{18pt plus 4pt minus 2pt}{10pt plus 2pt minus 2pt}
+\usepackage{fancyhdr} % Piè di pagina personalizzato
+\usepackage{float}
+\usepackage{tcolorbox}
+
+\usepackage[dvipsnames, table]{xcolor}
+
+\usepackage{caption} 
+\usepackage{amsthm} % Pacchetto per gestire i teoremi e le definizioni
+\theoremstyle{definition} % Imposta uno stile con testo dritto (non corsivo)
+\newtheorem{esempio}{Esempio} % Definisce l'ambiente "esempio"
+
+\setcounter{tocdepth}{2} % Nascondi subsub
+
+\usepackage{booktabs} % Per linee professionali
+\usepackage{amssymb} 
+\usepackage{multirow}
+
+% --- GESTIONE SPAZIATURE FIGURE E TABELLE ---
+
+% 1. Spazio sopra e sotto le figure/tabelle ancorate con [H]
+\setlength{\intextsep}{15pt plus 4pt minus 4pt}
+
+% 2. Spazio tra il testo e le figure/tabelle posizionate in alto [t] o in basso [b]
+\setlength{\textfloatsep}{15pt plus 4pt minus 4pt}
+
+% 3. Spazio tra due float consecutivi
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+
+% Gestione spazi delle didascalie (pacchetto caption)
+% aboveskip = spazio tra l'immagine e la didascalia
+% belowskip = spazio EXTRA intorno all'immagine e didiascalia
+%\captionsetup[figure]{aboveskip=2pt, belowskip=15pt}
+\captionsetup[table]{aboveskip=8pt}
+
+% Definizione comandi rapidi per i termini ricorrenti (ricordarsi di mettere \ dopo)
+\newcommand{\prio}{\texttt{PRIORITY}}
+\newcommand{\tid}{\texttt{TASK\_ID}}
+
+%segnali
+\newcommand{\iclk}{\texttt{i\_clk}}
+\newcommand{\irst}{\texttt{i\_rst}}
+
+\newcommand{\op}{\texttt{i\_op}}
+\newcommand{\itaskid}{\texttt{i\_task\_id}}
+\newcommand{\iprio}{\texttt{i\_priority}}
+
+\newcommand{\istart}{\texttt{i\_start}}
+\newcommand{\odone}{\texttt{o\_done}}
+\newcommand{\otid}{\texttt{o\_task\_id}}
+
+\newcommand{\imemdata}{\texttt{i\_mem\_data}}
+\newcommand{\omemdata}{\texttt{o\_mem\_data}}
+\newcommand{\omemaddr}{\texttt{o\_mem\_addr}}
+\newcommand{\omemwe}{\texttt{o\_mem\_we}}
+\newcommand{\omemen}{\texttt{o\_mem\_en}}
+
+%stati
+\newcommand{\currentstate}{\texttt{CURRENT\_STATE}}
+\newcommand{\nextstate}{\texttt{NEXT\_STATE}}
+\newcommand{\start}{\texttt{START}}
+\newcommand{\done}{\texttt{DONE}}
+\newcommand{\rst}{\texttt{RESET}}
+\newcommand{\clear}{\texttt{CLEAR}}
+\newcommand{\idle}{\texttt{IDLE}}
+\newcommand{\init}{\texttt{INIT}}
+\newcommand{\countinit}{\texttt{COUNT\_INIT}}
+\newcommand{\addtask}{\texttt{ADD\_TASK}}
+\newcommand{\increment}{\texttt{INCREMENT}}
+\newcommand{\shiftright}{\texttt{SHIFT\_RIGHT}}
+\newcommand{\emptylist}{\texttt{EMPTY\_LIST}}
+\newcommand{\readFirst}{\texttt{READ\_FIRST}}
+\newcommand{\readTask}{\texttt{READ\_TASK}}
+\newcommand{\savetask}{\texttt{SAVE\_TASK}}
+\newcommand{\findlesser}{\texttt{FIND\_LESSER}}
+\newcommand{\statocheck}{\texttt{CHECK}}
+\newcommand{\readN}{\texttt{READ\_N}}
+\newcommand{\saveN}{\texttt{SAVE\_N}}
+\newcommand{\updateprior}{\texttt{UPDATE\_PRIOR}}
+\newcommand{\saveoutid}{\texttt{SAVE\_OUTID}}
+\newcommand{\shiftleft}{\texttt{SHIFTLEFT}}
+\newcommand{\saveleft}{\texttt{SAVE\_LEFT}}
+\newcommand{\rewrite}{\texttt{REWRITE}}
+\newcommand{\decrement}{\texttt{DECREMENT}}
+
+
+%test bench
+\newcommand{\memaddr}{\texttt{exc\_o\_mem\_addr}}
+\newcommand{\memdata}{\texttt{exc\_o\_mem\_data}}
+\newcommand{\tbrst}{\texttt{tb\_rst}}
+
+%segnali di controllo
+\newcommand{\counter}{\texttt{COUNTER}}
+\newcommand{\addrselect}{\texttt{addrSelect}}
+\newcommand{\dataselect}{\texttt{dataSelect}}
+\newcommand{\incremN}{\texttt{incremN}}
+\newcommand{\loadn}{\texttt{loadN}}
+\newcommand{\loadtask}{\texttt{loadTask}}
+\newcommand{\encount}{\texttt{enCount}}
+\newcommand{\rstcount}{\texttt{rstCount}}
+\newcommand{\isEmpty}{\texttt{isEmpty}}
+\newcommand{\isFull}{\texttt{isFull}}
+\newcommand{\isNull}{\texttt{isNull}}
+\newcommand{\allUpdated}{\texttt{allUpdated}}
+\newcommand{\allShifted}{\texttt{allShifted}}
+\newcommand{\found}{\texttt{found}}
+\newcommand{\loadoutid}{\texttt{loadOutID}}
+
+\newcommand{\regn}{\texttt{RegN}}
+\newcommand{\regtask}{\texttt{RegTask}}
+\newcommand{\reginid}{\texttt{RegInID}}
+\newcommand{\regoutid}{\texttt{RegOutID}}
+\newcommand{\priorityadder}{\texttt{PriorityAdder}}
+
+\pagestyle{fancy}
+\fancyhf{}
+
+\fancyfoot[C]{\thepage}
+\fancyhead[R]{\includegraphics[height=0.7cm]{logo_name.png}}
+\renewcommand{\headrulewidth}{0pt}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    
+    \includegraphics[width=0.4\textwidth]{logo1.png}\\[1.5cm]
+ 
+    {\Large \textsc{Politecnico di Milano}}\\[0.5cm]
+    {\large Corso di Reti Logiche}\\[2cm]
+    
+    {\huge \bfseries Relazione di Progetto}\\[0.5cm]
+    {\Large Prova Finale A.A. 2025-2026}\\[1.5cm]
+    {\Large \bfseries Jessica Maio}\\
+
+    \vfill
+    
+    \begin{center}
+        Matricola: 942357\\
+        Codice Persona: 10710595\\
+        Docente: Fabio Salice\\
+    \end{center}
+    
+    {\large Anno Accademico 2025 - 2026}
+\end{titlepage}
+
+% Indice
+\tableofcontents
+
+\newpage
+
+\section{Introduzione}
+Lo scopo del presente progetto è l'implementazione di un modulo hardware capace di interfacciarsi con una memoria esterna, che rispetti le indicazioni riportate nella specifica di riferimento.
+\subsection{Specifiche generali}
+Il modulo hardware è progettato per gestire una lista ordinata di task allocati all'interno di una memoria esterna. Ogni task, di dimensione 8 bit, è definito da una coppia di campi: \tid\ e \prio. A titolo esemplificativo, la stringa \texttt{0x\textcolor{RoyalBlue}{000011}\textcolor{BrickRed}{00}} rappresenta un task con \textcolor{RoyalBlue}{\tid}\ pari a 3 e \textcolor{BrickRed}{\prio}\ pari a 0.
+
+Le priorità ammesse variano in un range da 0 a 3, dove 0 indica la priorità massima. Il sistema richiede l'univocità degli \tid, pertanto il numero massimo di task possibile è fissato a 63. 
+
+Il sistema mantiene la lista costantemente ordinata in base a priorità e ordine di inserimento (dal meno al più recente). Inoltre l'indirizzo 0 della memoria dove vi è memorizzato il numero di task presenti nella lista, deve essere mantenuto aggiornato.
+
+\subsubsection{Protocollo START-DONE}
+La sincronizzazione tra il modulo e la logica esterna è gestita tramite un protocollo di \emph{handshake}, progettato per prevenire qualsiasi sovrapposizione tra operazioni consecutive. Le fasi del protocollo si articolano come segue:
+\begin{itemize}
+\item \textbf{Attivazione (Start):} Il sistema esterno seleziona l'operazione desiderata tramite \op\ e asserisce il segnale \start.
+\item \textbf{Mantenimento (Maintain):} Al fine di garantire la stabilità dei segnali in ingresso, lo \start\ viene mantenuto alto per l'intera durata dell'elaborazione.
+\item \textbf{Notifica di fine (Done):} A operazione conclusa, il modulo segnala la terminazione alzando il segnale \done.
+\item \textbf{Rilascio (Ack):} Il sistema esterno, una volta rilevato il \done, deasserisce lo \start. Solo a questo punto il modulo abbassa a sua volta il \done, ripristinando l'interfaccia rendendosi disponibile ad accogliere una nuova richiesta.
+\end{itemize}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{startdone.pdf}
+    \caption{Diagramma del protocollo \emph{START-DONE}.}
+    \label{fig:startdone}
+\end{figure}
+
+\subsubsection{Protocollo di RESET}
+
+Dopo un \rst, quando il segnale \irst\ torna a 0, la lista deve essere considerata vuota. Il modulo deve quindi riportare 0 all'indirizzo zero della memoria. 
+Durante questa fase di inizializzazione, il segnale \done\ viene mantenuto a 1 per indicare che il sistema non è pronto a ricevere una nuova operazione. Il sistema procede quindi a ripristinare la memoria (svuota la lista). Solo ad azzeramento concluso il \done\ viene riportato a 0 e il modulo può entrare nello stato \idle, pronto a ricevere nuove operazioni.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.5\textwidth]{reset.pdf}
+    \caption{Diagramma del protocollo di Reset.}
+    \label{fig:reset}
+\end{figure}
+
+\subsection{Operazioni supportate}
+
+Al sistema è richiesto di supportare 4 operazioni da effettuare su una lista di task, selezionate tramite un ingresso di controllo di 2 bit denominato OP.
+
+\begin{enumerate}
+    \item \textbf{Operazione 00:} Decrementa Priorità\\ 
+        Decrementa la priorità di tutti i task presenti nella lista. Il valore di priorità satura a 3 (priorità minima). Tutti i task mantengono l'ordine che avevano prima dell'operazione.
+        \begin{table}[htbp] 
+            \centering
+            \caption{OP=00}
+            \label{tab:tab_op00}
+            \begin{tabular}{cccc} % 4 colonne centrate
+                \toprule
+                \multicolumn{2}{c}{PRIMA} & \multicolumn{2}{c}{DOPO} \\
+                \cmidrule(r){1-2} \cmidrule(l){3-4} % Linee parziali per separare visivamente i blocchi
+                Indirizzo & Valore & Indirizzo & Valore \\
+                \midrule
+                0 & 0x00000100 & 0 & 0x00000100 \\
+                1 & 0x00000100 & 1 & 0x000001\textcolor{BrickRed}{01} \\
+                2 & 0x00001001 & 2 & 0x000010\textcolor{BrickRed}{10} \\
+                3 & 0x00001110 & 3 & 0x000011\textcolor{BrickRed}{11} \\
+                4 & 0x00010011 & 4 & 0x000100\textcolor{BrickRed}{11} \\
+                \bottomrule
+            \end{tabular}
+        \end{table}
+        
+    \item \textbf{Operazione 01:} Rimuovi Task\\
+        Rimuove il primo Task dalla lista. Tutti i task successivi devono essere \emph{shiftati} di una posizione, il numero totale di task (memorizzato all'indirizzo 0) deve essere decrementato e il task eliminato deve essere fornito in uscita al modulo (\otid). In caso di lista vuota, deve essere fornito in uscita il valore \otid=\texttt{0x000000}. Quando \done\ viene portato a 1, il valore in uscita (\otid) deve essere valido.
+        
+        \begin{table}[htbp] 
+            \centering
+            \caption{OP=01}
+            \label{tab:tab_op01}
+            \begin{tabular}{cccc} % 4 colonne centrate
+                \toprule
+                \multicolumn{2}{c}{PRIMA} & \multicolumn{2}{c}{DOPO} \\
+                \cmidrule(r){1-2} \cmidrule(l){3-4} % Linee parziali per separare visivamente i blocchi
+                Indirizzo & Valore & Indirizzo & Valore \\
+                \midrule
+                0 & 0x00000100 & 0 & \textcolor{BrickRed}{0x00000011} \\
+                1 & 0x00000100 & 1 & 0x00001001 \\
+                2 & 0x00001001 & 2 & 0x00001110 \\
+                3 & 0x00001110 & 3 & 0x00010011 \\
+                4 & 0x00010011 \\
+                \bottomrule
+            \end{tabular}
+        \end{table}
+
+    \item \textbf{Operazione 10:} Aggiungi Task\\
+        Aggiunge un nuovo Task alla lista, inserendolo in coda ai task a pari priorità, preservando l'ordine degli altri task. 
+        
+        \begin{table}[htbp] 
+            \centering
+            \caption{OP=10, TASK = 0x00010110}
+            \label{tab:tab_op10}
+            \begin{tabular}{cccc} % 4 colonne centrate
+                \toprule
+                \multicolumn{2}{c}{PRIMA} & \multicolumn{2}{c}{DOPO} \\
+                \cmidrule(r){1-2} \cmidrule(l){3-4} % Linee parziali per separare visivamente i blocchi
+                Indirizzo & Valore & Indirizzo & Valore \\
+                \midrule
+                0 & 0x00000100 & 0 & \textcolor{BrickRed}{0x00000101} \\
+                1 & 0x00000100 & 1 & 0x00000100 \\
+                2 & 0x00001001 & 2 & 0x00001001 \\
+                3 & 0x00001110 & 3 & 0x00001110 \\
+                4 & 0x00010011 & 4 & \textcolor{BrickRed}{0x00010110} \\
+                 & & 5 & 0x00010011 \\
+                \bottomrule
+            \end{tabular}
+        \end{table} 
+        
+    \item \textbf{Operazione 11:} Svuota Lista\\
+        Svuota completamente la lista. Il valore in memoria all'indirizzo 0 deve essere 0, mentre viene lasciata all'implementatore la scelta di resettare o meno gli altri indirizzi.
+
+        \begin{table}[htbp] 
+            \centering
+            \caption{OP=11}
+            \label{tab:tab_op11}
+            \begin{tabular}{cccc} % 4 colonne centrate
+                \toprule
+                \multicolumn{2}{c}{PRIMA} & \multicolumn{2}{c}{DOPO} \\
+                \cmidrule(r){1-2} \cmidrule(l){3-4} % Linee parziali per separare visivamente i blocchi
+                Indirizzo & Valore & Indirizzo & Valore \\
+                \midrule
+                0 & 0x00000100 & 0 & \textcolor{BrickRed}{0x00000000} \\
+                1 & 0x00000100 \\
+                2 & 0x00001001 \\
+                3 & 0x00001110 \\
+                4 & 0x00010011 \\
+                \bottomrule
+            \end{tabular}
+        \end{table}
+        
+\end{enumerate}
+
+
+\subsection{Interfaccia del componente}
+
+Il modulo da implementare ha 4 ingressi primari, (\istart, \op, \itaskid, \iprio), e due uscite primarie (\odone, \otid). Ha inoltre un segnale di clock \iclk, unico per tutto il
+sistema e un segnale di reset \irst\ anch’esso unico per tutto il sistema. Tutti i segnali
+sono sincroni e devono essere interpretati sul fronte di salita del clock. L’unica eccezione è
+\rst\ che, invece, è asincrono e può essere generato in qualsiasi momento
+dell’esecuzione.
+
+\vspace{0.3cm}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{moduloiniz.pdf}
+    \caption{Schema dell'interfaccia principale.}
+    \label{fig:moduloiniziale}
+\end{figure}
+
+\section{Architettura}
+
+La rete è stata progettata per passi successivi. Le operazioni sono state viste una alla volta, rendendo via via più complesso il datapath.
+
+L'\textbf{operazione 00} (Decremento Priorità) è stata la prima ad essere analizzata. La Figura \ref{fig:stati_op00} mostra il diagramma degli stati pensato per eseguire questa operazione: per prima cosa viene memorizzato il numero di task presenti in lista (RegN), poi si itera sulla memoria, decrementando la priorità di ogni task. Al termine dell'operazione, \done\ viene portato a 1 per notificare il completamento. 
+
+Sono stati quindi implementati un Registro per memorizzare il numero di task presenti (RegN), uno per memorizzare il task corrente (RegTask) e, per gestire l'incremento di priorità, vi è stato dedicato un modulo separato (PriorityAdder). Inoltre è stato implementato un Counter per scorrere i task in lista (Figura \ref{fig:modulo_op00}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{statiop00.pdf}
+    \caption{Schema degli stati OP = 00.}
+    \label{fig:stati_op00}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{op00.pdf}
+    \caption{Schema dell'interfaccia post implementazione OP = 00.}
+    \label{fig:modulo_op00}
+\end{figure}
+
+Procedendo con l'\textbf{operazione 01} (Rimuovi Task), è stato necessario implementare un ulteriore registro (RegOutID) per memorizzare il task da dare in uscita (Figura \ref{fig:modulo_op10}). Inoltre, per poter agevolare le operazioni di shift e decremento, sono stati ideati selettori MUX a fronte delle uscite \omemaddr\ e \omemdata\ per gestire i diversi flussi di dati in entrata in memoria. 
+
+Per l'\textbf{operazione 10} (Aggiungi Task) è stato necessario implementare un ulteriore registro (RegInID) per memorizzare il task dato in input e gli ultimi 2 moduli, LesserFinder e Adder, rispettivamente per identificare la posizione di inserimento del nuovo task e incrementare/decrementare efficientemente il numero totale di task memorizzati all'indirizzo 0. 
+
+Per comodità, nei MUX sono stati aggiunti dei segnali a 0 così da gestire più fluidamente i flussi di dati, evitando di dover implementare logiche aggiuntive per azzerare i dati in uscita quando necessario o per accedere all'indirizzo 0 in qualsiasi momento del flusso. Questi stessi segnali a 0 sono stati utilizzati anche per gestire le operazioni di reset e svuotamento lista (Operazione 11). 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{op10.pdf}
+    \caption{Schema dell'interfaccia post implementazione OP = 10.}
+    \label{fig:modulo_op10}
+\end{figure}
+
+
+In Figura \ref{fig:stati_op10}, è possibile osservare il diagramma degli stati comprensivo delle operazioni 00, 01 e 10. In particolare, per l'operazione 01, dopo aver memorizzato il task da rimuovere in RegOutID, si procede a shiftare tutti i task successivi di una posizione verso sinistra, decrementando il numero totale di task (RegN) e terminando quindi nello stato \done. L'operazione 10 (Aggiungi Task) è stata invece integrata con l'aggiunta di stati dedicati alla ricerca della posizione di inserimento del nuovo task e allo shift verso destra dei task a pari o minore priorità per fare spazio al nuovo ingresso.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{statiop10.pdf}
+    \caption{Schema degli stati OP = 10.}
+    \label{fig:stati_op10}
+\end{figure}
+
+Sono stati inoltre aggiunti dei segnali di controllo (isFull, isEmpty,..) per gestire più fluidamente le operazioni. 
+Sono state necessarie diverse revisioni e miglioramenti durante l'intero processo di sviluppo, al fine di ottimizzare il numero di cicli necessari per l'esecuzione delle operazioni e garantire la stabilità del sistema (vedi prossima sezione).
+
+\subsection{Macchina a Stati Finiti (FSM)}
+
+Il diagramma degli stati della FSM, che pilota l'intero sistema, è riportato in Figura \ref{fig:fsm_stati}. In questo schema sono evidenziati tutti gli stati necessari per eseguire le operazioni richieste, nonché i segnali di controllo che orchestrano i flussi di dati e le transizioni tra gli stati. La FSM è progettata per garantire un'esecuzione ordinata e sincronizzata delle operazioni, gestendo efficacemente il reset asincrono e il protocollo di handshake START-DONE. 
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\textwidth]{stati.pdf}
+\caption{Diagramma degli stati della FSM.}
+\label{fig:fsm_stati}
+\end{figure}
+
+Come si può notare il diagramma cambia notevolmente da quello in Figura \ref{fig:stati_op10}. L'intero sistema è stato rivisto e migliorato per ottimizzare i cicli di clock necessari per l'esecuzione delle operazioni, riducendo al minimo le fasi di attesa e migliorando l'efficienza del flusso di dati.
+
+Per l'\textbf{operazione 11} (Svuota Lista), è stato sufficiente aggiungere un nuovo stato dedicato (\clear) che, una volta azzerato il numero di task in memoria, porta direttamente alla conclusione dell'operazione (\done), grazie alla presenza degli zeri in entrata ai MUX.
+
+Sono stati eliminati alcuni stati intermendi (CHECK nelle Operazioni 00, 01) e sono stati integrati i segnali di controllo direttamente nelle transizioni tra gli stati principali, semplificando così la logica di controllo e riducendo il numero totale di stati necessari. Inoltre, è stata rivista la gestione dell'operazione di inserimento (OP=10): se il task da inserire non è valido (\tid=000000) l'operazione viene ignorata (stato \done), altrimenti viene settato il Counter sull'ultimo elemento in memoria (stato \countinit), facendo scorrere a ritroso la lista, shiftando all'indietro ogni task fino a raggiungere la posizione di inserimento. 
+
+In questo modo, al raggiungimento della posizione (o se si arriva in testa alla lista), si entra direttamente nello stato \addtask\ e successivamente si incrementa il numero totale di task memorizzati all'indirizzo 0 (stato \increment), terminando l'operazione (\done). Questa gestione è stata possibile proprio grazie a diversi miglioramenti apportati al datapath.
+
+\vspace{0.4cm}
+
+\begin{table}[H]
+\centering
+\caption{Stati della FSM, descrizione funzionale.}
+\footnotesize
+\begin{tabular}{p{2cm} p{1.5cm} p{4.5cm} p{6cm}}
+\toprule
+\textbf{Stato} & \textbf{OP} & \textbf{Azione} & \textbf{Transizione} \\
+\midrule
+\rst & --- & & \irst=0 $\to$ \init \\
+\init & --- & RAM(0) $\leftarrow$ 0 & $\to$ \idle \\
+\idle & & Attende \istart & \istart=1 $\to$ \readN /\clear \\
+\done & --- & \odone=1 & \istart=0 $\to$ \idle \\
+\addlinespace
+\readN & 00/01/10 & Lettura RAM(0) & $\to$ \saveN \\
+\addlinespace
+\saveN & 00 & Carica \regn\ (\loadn=1) & $\to$ \readTask \\
+& 01 & (\op =00/01 \counter\ $\leftarrow$ 1) & $\to$ \readFirst \\
+& 10 &  & \isNull=1 $\to$ \done\ : \countinit \\
+\addlinespace
+\readTask & 00 & Legge RAM(\counter) & $\to$ \savetask \\
+\savetask & 00 & Carica \regtask\ (\loadtask=1) & $\to$ \updateprior \\
+\updateprior & 00 & Diminuisce priorità & \allUpdated=1 $\to$ \done\ : \readTask \\
+\addlinespace
+\readFirst & 01 & Legge RAM(1) & \isEmpty=1 $\to$ \emptylist\ : \saveoutid \\
+\emptylist & 01 & \regoutid\ $\leftarrow$  0 & $\to$ \done \\
+\saveoutid & 01 & Carica \regoutid, \counter++ & \allUpdated=1 $\to$ \decrement\ : \shiftleft \\
+\shiftleft & 01 & Legge RAM(\counter) & $\to$ \saveleft \\
+\saveleft & 01 & Carica \regtask\ (\loadtask=1) & $\to$ \rewrite \\
+\rewrite & 01 & RAM(\counter-1) $\leftarrow$ \regtask\  & \allUpdated=1 $\to$ \decrement\ : \shiftleft \\
+\decrement & 01 & RAM(0) $\leftarrow$ \regn-1 & $\to$ \done \\
+\addlinespace
+\countinit & 10 & \counter\ $\leftarrow$ \regn & \isFull=1 $\to$ \done\ : (\isEmpty=1 $\to$ \addtask\ : \findlesser)\\
+\findlesser & 10 & Legge RAM(\counter) & $\to$ \statocheck \\
+\statocheck & 10 & Carica \regtask\ (\loadtask=1) & \found=1 $\to$ \addtask\ : \shiftright \\
+\shiftright & 10 & RAM(\counter+1) $\leftarrow$ \regtask & \allShifted=1 $\to$ \addtask\ : \findlesser \\
+\addtask & 10 & RAM(\counter+1) $\leftarrow$ \reginid & $\to$ \increment \\
+\increment & 10 & RAM(0) $\leftarrow$ \regn+1 & $\to$ \done \\
+\addlinespace
+\clear & 11 & RAM(0) $\leftarrow$ 0 & $\to$ \done \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\smallskip
+\begin{minipage}{0.95\textwidth}
+\footnotesize
+\textit{\textbf{Nota}: Non sono presenti tutti i flag e condizioni di transizione, ma solo quelli più significativi per comprendere il flusso generale del sistema.}
+\end{minipage}
+
+\newpage
+\subsection{Datapath}
+
+La versione finale del datapath, che integra tutte le operazioni e i moduli necessari per il corretto funzionamento del sistema, è riportata in Figura \ref{fig:datapath_modulo}.
+
+Rispetto allo schema in Figura \ref{fig:modulo_op10}, sono state applicate diverse ottimizzazioni. I segnali \rstcount\ ed \encount\ sono passati da 1 bit a 2 bit, così da permettere di selezionare l'ordine di scorrimento della lista. Sono stati aggiunti segnali in entrata nel MUX pilotato da \addrselect per accedere comodamente non solo al Counter, ma anche a Counter + 1 e Counter - 1, semplificando le operazioni di shift e inserimento.  
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{modulo.pdf}
+\caption{Schema a blocchi del Datapath.}
+\label{fig:datapath_modulo}
+\end{figure}
+
+Sono stati implementati segnali di controllo aggiuntivi (isFull, isEmpty, isNull) per gestire più efficacemente le condizioni di contorno e ottimizzare ulteriormente il flusso di dati. 
+
+I segnali \allUpdated\ e \allShifted, infine, sostituiscono il precedente \texttt{endCount} per far fronte alle diverse condizioni di uscita dai loop, garantendo una gestione più precisa e affidabile delle transizioni tra gli stati.
+
+\newpage
+\subsection{Struttura del Codice VHDL}
+
+Di seguito, si fornisce una panoramica della struttura del codice VHDL, evidenziando le scelte progettuali adottate per garantire modularità, chiarezza e manutenibilità del sistema.
+
+\subsubsection{Sottomoduli combinatori}
+
+L'architettura delega alcune operazioni aritmetiche e di comparazione a sottomoduli combinatori esterni:
+\begin{itemize}
+    \item \textbf{Priority Adder:} Il modulo riceve in ingresso un task a 8 bit e restituisce il task con la priorità incrementata di un'unità. I 6 bit più significativi (\tid) vengono propagati invariati; i 2 bit meno significativi (\prio) vengono incrementati numericamente, con saturazione al valore decimale 3. La saturazione è implementata tramite una singola condizione concorrente: se i bit [1:0] sono già 11, l'uscita coincide con l'ingresso; altrimenti viene sommata un'unità.
+    
+    \item \textbf{Lesser Finder:} Il modulo confronta la priorità del task da inserire (\iprio, 2 bit) con quella del task attualmente letto in memoria (bit [1:0] di \imemdata). Restituisce \found = 1 quando la priorità del nuovo task è maggiore o uguale a quella del task letto, segnalando alla FSM che la posizione di inserimento è stata raggiunta. La condizione $\geq$ garantisce che il nuovo task venga inserito in coda ai task con pari priorità, rispettando l'ordinamento FIFO.
+\end{itemize}
+
+\subsubsection{Modello a tre processi}
+
+La logica centrale del sistema è stata formalizzata adottando un rigoroso modello a tre processi, ciascuno con responsabilità e sensibilità distinte, al fine di garantire una chiara separazione tra la gestione dello stato, la logica combinatoria e l'aggiornamento dei registri.
+
+\begin{enumerate}
+    \item \textbf{Processo di cambio Stato} (\textbf{seq} nel codice): Un processo strettamente sequenziale, sensibile esclusivamente al clock e al segnale di reset asincrono (\irst). Ha l'unico scopo di aggiornare il registro di stato (\currentstate), garantendo l'inizializzazione immediata in caso di reset.
+    \item \textbf{Processo di logica combinatoria della FSM (combin\_fsm):} Contiene la logica della Macchina a Stati Finiti, articolata su 23 stati. Valuta lo stato corrente e i flag di controllo provenienti dal datapath (es. \isEmpty, \isFull, \allUpdated, \found) per determinare il \nextstate. Questo processo funge da Control Unit pura: instrada i segnali di controllo verso i multiplexer (\addrselect, \dataselect) e genera i segnali di abilitazione (\loadn, \loadtask, \encount) mantenendo le uscite di default a zero per evitare l'inferenza di latch indesiderati.
+    \item \textbf{Processo Sequenziale di aggiornamento dei registri (reg\_seq):} Un processo sincrono sensibile al clock che gestisce l'aggiornamento fisico di tutti i registri operativi (RegN, RegTask, RegInID, RegOutID). Include anche la logica di aggiornamento del Counter (incremento, decremento, inizializzazione a 1 o al valore di RegN), pilotata dai segnali decodificati dalla FSM (\rstcount, \encount)
+\end{enumerate}
+
+\begin{table}[H]
+\centering
+\caption{Modalità di aggiornamento del \counter\ (processo 3).}
+\label{tab:counter}
+\footnotesize
+\begin{tabular}{ccp{4cm}p{4cm}}
+\toprule
+\rstcount & \encount & \textbf{Aggiornamento Counter} & \textbf{Operazione/Stato} \\
+\midrule
+00 & 00 & HOLD &  \\
+01 &  & Counter $\leftarrow$ 1 & OP=00, OP=01 \\
+10 &  & Counter $\leftarrow$ RegN & \countinit\ (OP=10) \\
+ & 01 & Counter $\leftarrow$ Counter + 1 & OP=00, OP=01 \\
+ & 10 & Counter $\leftarrow$ Counter $-$ 1 & \shiftright\ (OP=10) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Segnali di selezione e Flag di controllo}
+
+I multiplexer di interfaccia con la memoria (\omemaddr, \omemdata) e l'operatore aritmetico RegNUpdate (Adder nello schema datapath) sono implementati tramite costrutti with...select, garantendo un instradamento immediato dei dati basato sui selettori della FSM (\addrselect, \dataselect, \incremN). 
+
+I flag di controllo (\isEmpty, \isFull, \isNull, \allUpdated, \allShifted) sono calcolati in modo continuo e concorrente per fornire un feedback immediato. Questi segnali permettono di gestire efficacemente le condizioni di contorno (lista vuota o piena, task non valido, fine del loop), ottimizzando le transizioni.
+
+\vspace*{2\baselineskip}
+
+\begin{table}[H]
+\centering
+\caption{Flag di controllo del datapath.}
+\footnotesize
+\begin{tabular}{p{2cm} p{4.5cm} p{5cm}}
+\toprule
+\textbf{Flag} & \textbf{Condizione di attivazione} & \textbf{Operazione/Stato} \\
+\midrule
+\isEmpty   & \regn\ = 0                          & OP=00/01/10 \\
+\isFull    & \regn\ = 63                         & OP=10 (\countinit) \\
+\isNull    & \itaskid\ = \texttt{000000}         & OP=10 (\saveN) \\
+\addlinespace
+\allUpdated & \counter\ = \regn                  & OP=00 (\updateprior) \\
+ & & OP=01 (\saveoutid, \rewrite) \\
+ \addlinespace
+\allShifted & \counter\ = 1                      & OP=10 (\shiftright) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{landscape}
+    \subsubsection{Schema RTL}
+    A seguito della progettazione e implementazione della logica, l'architettura del sistema è stata elaborata dal sintetizzatore per generare lo schema RTL (Register Transfer Level), il quale illustra nel dettaglio i collegamenti fisici tra la Macchina a Stati Finiti, i registri dati e i componenti aritmetici. 
+    Considerata la notevole estensione orizzontale del circuito, lo schema completo è presentato in formato vettoriale nella Figura \ref{fig:rtl_completo}, consentendo un'esplorazione dettagliata tramite zoom sul documento digitale senza perdita di risoluzione. 
+    \vfill
+
+    \begin{figure}[h] 
+        \centering
+        \includegraphics[width=1.6\textwidth]{schematics.pdf} 
+        \vspace{15pt}
+        \caption{Schema RTL Elaborated Design generato da Xilinx Vivado. \\ Al centro è visibile il blocco della FSM che pilota i selettori (MUX) e i registri del datapath.}
+        \label{fig:rtl_completo}
+    \end{figure}
+\end{landscape}
+
+\section{Risultati Sperimentali}
+
+\subsection{Simulazioni}
+
+La validazione funzionale del modulo hardware è stata condotta sviluppando e simulando testbench di complessità crescente. In una prima fase, è stato verificato il corretto svolgimento delle singole operazioni in isolamento. Il sistema è stato poi sottoposto a scenari limite (stress test), valutandone il comportamento in presenza di liste vuote o sature, inserimenti e svuotamenti massivi con scorrimento dell'intera memoria. E' stato testato infine il segnale asincrono di \rst\ in vari scenari e durante diversi stati di esecuzione.
+
+Di seguito, si illustrano più in dettaglio i testbench sviluppati.
+
+\begin{enumerate}
+    \item \textbf{Test Bench 0: Validazione Base (Fornito dal docente)}
+        \begin{itemize}
+            \item \textbf{Verifica del flusso:} Esecuzione di una sequenza preimpostata di operazioni miste (inserimenti, rimozione, svuotamento, aggiornamento). Il test verifica che il contenuto della memoria coincida con i risultati attesi, accertando il corretto funzionamento generale dell'interfaccia.
+        \end{itemize}
+
+    \item \textbf{Test Bench 1: Casi Limite e Condizioni di Bordo}
+        \begin{itemize}
+            \item \textbf{Richieste invalide:} Inserimento (OP=10) di un task con \tid = \texttt{000000}. Verifica che il modulo ignori l'operazione senza alterare la lista.
+            \item \textbf{Lista vuota:} Esecuzione di aggiornamento (OP=00) ed estrazione (OP=01) su lista vuota, accertando che nel primo caso venga ignorata e nel secondo venga restituito correttamente il valore \otid = \texttt{0x000000}.
+            \item \textbf{Saturazione memoria (Lista piena):} Viene testato il tentativo di inserire un 64-esimo task a seguito dell'inserimento di 63 task, verificando che la FSM attivi il flag interno \isFull\ e rigetti un ulteriore inserimento, proteggendo la memoria da sovrascritture.
+        \end{itemize}
+
+    \item \textbf{Test Bench 2: Stress Test e Algoritmo di Ordinamento}
+        \begin{itemize}
+            \item \textbf{Ordinamento massivo:} Inserimento ravvicinato di vari task con priorità sparse in modo disordinato. Il test stressa la logica di scorrimento (\emph{shifting}), obbligando la macchina a iterare più volte a ritroso per trovare le corrette posizioni di allocazione.
+            \item \textbf{Saturazione priorità (No Overflow):} Applicazione massiva di OP=00. Si verifica che l'incremento numerico dei bit di priorità si blocchi correttamente al limite inferiore (valore binario 11, ovvero 3) e che non si verifichino comportamenti anomali.
+            \item \textbf{Estrazione sequenziale:} Svuotamento della lista tramite continui cicli di OP=01 per verificare che l'ordine di uscita (\otid) rispetti rigorosamente le regole di priorità acquisite e mantenga consistente il numero totale di elementi all'indirizzo 0.
+        \end{itemize}
+
+    \item \textbf{Test Bench 3: Robustezza al Reset Asincrono}
+        \begin{itemize}
+            \item \textbf{Reset intra-operazione (Interrupt):} Il segnale \irst\ viene forzato a 1 a "tradimento" durante ben 11 stati critici differenti (es. durante la lettura, nello stato di \emph{shift}, o mentre \done\ è alto). Verifica che il sistema si interrompa e avvii correttamente la procedura di svuotamento lista.
+            \item \textbf{Sicurezza dell'interfaccia di memoria:} Controllo continuo per garantire che, nell'istante esatto in cui \irst\ viene alzato, i segnali di abilitazione alla scrittura (\omemwe\ e \omemen) vengano forzati a zero asincronamente, prevenendo corruzioni accidentali della RAM.
+            \item \textbf{Impulsi anomali:} Test di robustezza con asserzione di reset di durata brevissima (inferiore a un ciclo di clock) o multipli consecutivi rapidi, per dimostrare l'assenza di stalli (\emph{deadlock}) nella FSM.
+        \end{itemize}
+\end{enumerate}
+
+In tutti gli scenari proposti, la simulazione ha restituito esito pienamente positivo, sia a livello post-sintesi che post-implementazione, rispettando rigorosamente i vincoli temporali imposti dalle specifiche. 
+
+\begin{table}[H]
+\centering
+\caption{Copertura dei path e delle condizioni della FSM.}
+\label{tab:coverage}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{2.3cm} p{7cm} c c c c}
+\toprule
+\textbf{Categoria} & \textbf{Path / Condizione verificata} & \textbf{TB0} & \textbf{TB1} & \textbf{TB2} & \textbf{TB3} \\
+\midrule
+\multirow{3}{2.3cm}{\textit{Reset e Init}}
+  & \texttt{RESET$\to$INIT$\to$IDLE} (power-on) & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+  & \texttt{WE=EN=0} asincronamente durante \texttt{RESET} & & & & $\checkmark$ \\
+  & \texttt{RAM(0)=0} dopo \texttt{INIT}, \texttt{WE=0} in \texttt{IDLE} & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+\midrule
+\multirow{2}{2.3cm}{\textit{OP=11}}
+  & \texttt{CLEAR$\to$DONE} su lista non vuota & $\checkmark$ & $\checkmark$ & & \\
+  & \texttt{CLEAR$\to$DONE} su lista gi\`a vuota & & & $\checkmark$ & \\
+\midrule
+\multirow{6}{2.3cm}{\textit{OP=10}}
+  & \texttt{isNull=1} $\Rightarrow$ \texttt{DONE} (task\_id invalido) & & $\checkmark$ & & \\
+  & \texttt{isFull=1} $\Rightarrow$ \texttt{DONE} (lista piena) & & $\checkmark$ & & \\
+  & \texttt{isEmpty=1} $\Rightarrow$ \texttt{ADD\_TASK} (lista vuota) & $\checkmark$ & $\checkmark$ & $\checkmark$ & \\
+  & \texttt{allShifted=1} $\Rightarrow$ \texttt{ADD\_TASK} (inserimento in testa) & $\checkmark$ & $\checkmark$ & $\checkmark$ & \\
+  & \texttt{found=1}, 0 shift $\Rightarrow$ \texttt{ADD\_TASK} (stessa priorità) & $\checkmark$ & $\checkmark$ & $\checkmark$ & \\
+  & \texttt{found=1} dopo $K$ shift (inserimento intermedio) & $\checkmark$ & & $\checkmark$ & \\
+\midrule
+\multirow{4}{2.3cm}{\textit{OP=01}}
+  & \texttt{isEmpty=1} $\Rightarrow$ \texttt{EMPTY\_LIST}, \texttt{o\_task\_id=000000} & & $\checkmark$ & & \\
+  & \texttt{allUpdated=1} in \texttt{SAVE\_OUTID} (lista con 1 task) & & & $\checkmark$ & \\
+  & Loop \texttt{SHIFTLEFT}, \texttt{allUpdated=0$\to$1} ($N$ task) & $\checkmark$ & $\checkmark$ & $\checkmark$ & \\
+  & \texttt{o\_task\_id} valido mentre \texttt{DONE='1'} & $\checkmark$ & $\checkmark$ & $\checkmark$ & \\
+\midrule
+\multirow{3}{2.3cm}{\textit{OP=00}}
+  & \texttt{isEmpty=1} $\Rightarrow$ \texttt{DONE} immediato & & $\checkmark$ & & \\
+  & Loop \texttt{UPDATE\_PRIOR}, \texttt{allUpdated=0{$\to$}1} & $\checkmark$ & $\checkmark$ & $\checkmark$ & \\
+  & Saturazione \prio=11 (nessun overflow) & $\checkmark$ & $\checkmark$ & $\checkmark$ & \\
+\midrule
+\multirow{10}{2.3cm}{\textit{Reset asincrono}}
+  & \texttt{i\_rst} da \texttt{IDLE} & & & & $\checkmark$ \\
+  & \texttt{i\_rst} durante \texttt{READ\_N} / \texttt{SAVE\_N} & & $\checkmark$ & $\checkmark$ & $\checkmark$ \\
+  & \texttt{i\_rst} durante \texttt{COUNT\_INIT} & & & & $\checkmark$ \\
+  & \texttt{i\_rst} durante \texttt{FINDLESSER} / \texttt{CHECK} & & & & $\checkmark$ \\
+  & \texttt{i\_rst} durante \texttt{SHIFTRIGHT} (OP=10) & & & & $\checkmark$ \\
+  & \texttt{i\_rst} durante \texttt{SHIFTLEFT} / \texttt{REWRITE} (OP=01) & & & & $\checkmark$ \\
+  & \texttt{i\_rst} durante \texttt{UPDATE\_PRIOR} (OP=00) & & & & $\checkmark$ \\
+  & \texttt{i\_rst} durante \texttt{DONE} (\texttt{o\_done='1'}) & & & & $\checkmark$ \\
+  & Reset brevissimo ($<$1 ciclo, $\approx$5\,ns) & & & & $\checkmark$ \\
+  & Reset multipli consecutivi (back-to-back) & & & & $\checkmark$ \\
+\midrule
+\multirow{2}{2.3cm}{\textit{Protocollo}}
+  & \texttt{START} anticipato (alto durante \texttt{INIT}) & & & $\checkmark$ & \\
+  & Operazione completa post-reset & & & & $\checkmark$ \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\begin{minipage}{0.95\textwidth}
+\footnotesize
+\textbf{TB0}: testbench del docente\enspace
+\textbf{TB1}: casi limite \enspace
+\textbf{TB2}: stress test \enspace
+\textbf{TB3}: robustezza al reset \\
+\textit{Nota: Tutti i testbench (TB0-TB3) sono stati eseguiti e superati con successo sia in simulazione Comportamentale (Behavioral) che Post-Sintesi e Post-Implementazione (Functional e Timing).}
+\end{minipage}
+\end{table}
+
+Nelle sezioni seguenti si analizza nel dettaglio la risposta del circuito ad alcuni stimoli durante le simulazioni, evidenziate nelle \emph{waveform} riportate. 
+
+\newpage
+\subsubsection{Simulazione Comportamentale (Behavioural)}
+
+La prima analisi è mirata a verificare la corretta inizializzazione del sistema. All'avvio il segnale asincrono \irst\ forza la FSM nello stato di \rst. All'innalzamento del segnale \start\ la macchina esce dallo stato di attesa (\idle) in corrispondenza del primo fronte di salita utile del clock, esegue l'operazione (\clear) richiesta e ne notifica il completamento asserendo il segnale \done. A questo punto, il testbench abbassa lo \start. Il modulo riporta quindi \done\ a 0 e rientra nello stato \idle, concludendo il ciclo di comunicazione. 
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\textwidth]{behav_init.png}
+\caption{Waveform Behavioural Simulation.}
+\label{fig:behav_init}
+\end{figure}
+
+In Figura \ref{fig:behav_op00} è riportata l'operazione di decremento priorità (\op = 00). Dal grafico si evince chiaramente la sequenza di stati che la FSM attraversa per eseguire l'operazione: \loadtask\ va a 1 nello stato \savetask\ permettendo la memorizzazione nel rispettivo registro, il \counter\ viene incrementato (\encount=1 --$>$ Counter++) e infine il flag \allUpdated\ viene portato a 1 segnalando il termine dell'iterazione. Il segnale \done\ viene quindi portato a 1.
+
+\vspace{0.3cm}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\textwidth]{behav_op00.png}
+\caption{Waveform Behavioural Simulation: operazione OP=00.}
+\label{fig:behav_op00}
+\end{figure}
+
+Le Figure \ref{fig:behav_op10_01} e \ref{fig:behav_op10_02} mostrano l'operazione 10 (aggiungi nuovo task), illustrando nel dettaglio l'evoluzione del \currentstate. 
+
+Nel primo grafico è mostrato l'inserimento in lista vuota. Nello stato \savetask, il sistema rileva il segnale \isEmpty=1. La logica di controllo effettua quindi il salto diretto allo stato \addtask\ e, successivamente, aggiorna il numero totale di task memorizzati (\increment). 
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\textwidth]{behav_op10_01.png}
+\caption{Waveform Behavioural Simulation: operazione OP=10.}
+\label{fig:behav_op10_01}
+\end{figure}
+
+Nel secondo, invece, è riportato l'inserimento in testa alla lista (non vuota). Il \counter\ viene inizializzato a RegN (\countinit) e, a seguito di più iterazioni di \findlesser\ e \shiftright, si raggiunge la posizione di inserimento. Si può notare che in questo caso, la terminazione avviene grazie al segnale \allShifted (si attiva quando \counter\ raggiunge 1, indicando che si è percorsa tutta la lista senza trovare un task con priorità maggiore o uguale): si può procedere con l'inserimento in testa alla lista.
+
+\vspace{0.3cm}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\textwidth]{behav_op10_02.png}
+\caption{Waveform Behavioural Simulation: operazione OP=10.}
+\label{fig:behav_op10_02}
+\end{figure}
+
+\newpage
+In Figura \ref{fig:behav_reset} è riportato l'istante in cui \irst\ viene portato a 1 durante un'operazione attiva. Il sistema entra immediatamente nello stato di \rst\ e interrompe l'accesso alla memoria (in questo caso \texttt{exc\_o\_mem\_en}\ viene portato a 0). Non appena \irst\ torna a 0, il sistema può entrare nello stato \init\ e resettare la lista. \done\ è mantenuto alto fino all'esaurimento dell'operazione. Il sistema quindi rientra nello stato \idle\ in attesa di un nuovo \start.
+
+\vspace{0.3cm}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{behav_reset.png}
+\caption{Waveform Behavioural Simulation: reset intra-operazione.}
+\label{fig:behav_reset}
+\end{figure}
+
+\subsubsection{Simulazione Temporale (Post-Implementation Timing)}
+
+Il modulo ha superato correttamente e nei tempi previsti sia le simulazioni Post Sintesi (Functional e Timing) che quelle Post Implementazione.
+
+Analizzando la simulazione Post-Implementation Timing (Figura \ref{fig:post_implement}), \memaddr\ e \\ \memdata\ subiscono un ritardo di propagazione. Nella Waveform si notano infatti delle X sovrapposte. Questo ritardo è dovuto al fenomeno dello \emph{skew} sui bus dati e indirizzi, ovvero transizioni multiple prima dell'assestamento del segnale.
+
+A differenza del comportamento ideale, infatti, questa analisi tiene conto dei ritardi di propagazione (propagation delay) dei gate logici e delle reti di interconnessione (routing) interne alla FPGA. 
+
+Nonostante i segnali commutino con un ritardo rispetto al fronte di salita del clock, raggiungono il loro valore stabile prima del successivo fronte di salita del clock, garantendo la corretta operatività.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1\textwidth]{post_implement.png}
+\caption{Waveform Post Implementation Simulation.}
+\label{fig:post_implement}
+\end{figure}
+
+\subsection{Sintesi e Implementazione}
+
+A seguito della validazione funzionale, il progetto è stato sintetizzato e implementato sulla FPGA. Il processo di sintesi tramite Xilinx Vivado, ha tradotto la descrizione RTL nella mappatura effettiva del circuito sulle risorse fisiche. Nelle sezioni seguenti si analizzano i report generati.
+
+\subsubsection{Utilizzo Risorse (Area)}
+
+Il progetto occupa una porzione ridotta dell'area disponibile sulla FPGA, con un utilizzo inferiore all'0.1\% sia dei \textbf{LUT} (Look-Up Table) che dei \textbf{Flip-Flop}. L'allocazione di 54 Bonded IOB corrisponde al dimensionamento esatto delle porte di interfaccia del modulo, mentre l'uso di un singolo buffer globale (BUFGCTRL) attesta la corretta inferenza di un sistema interamente sincrono. Questa compattezza riduce il rischio di congestione in fase di routing, e riduce la lunghezza fisica delle interconnessioni sull'FPGA.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{util.png}
+\caption{Post Implementation Report Utilization.}
+\label{fig:utilization}
+\end{figure}
+
+\subsubsection{Analisi Temporale (Timing)}
+
+Il contenimento dell'area descritto in precedenza si riflette in modo diretto sui risultati dell'analisi temporale. A fronte di un periodo di clock vincolato a 20 ns, il sistema presenta un Worst Negative Slack (\textbf{WNS}) di 14,448 ns e un Worst Hold Slack (\textbf{WHS}) positivo di 0,199 ns. Ciò indica che il segnale attraversa il percorso critico (Critical Path) in poco più di 5 ns. 
+
+Il margine ottenuto indica che il percorso critico non è un fattore limitante per il design attuale. L'estrazione delle operazioni in sottomoduli combinatori dedicati ha evitato la formazione di catene logiche troppo profonde. Il circuito risulta quindi stabile e potrebbe operare senza criticità a frequenze circa 3,5 volte superiori rispetto ai requisiti di specifica.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{timing.png}
+\caption{Post Implementation Report Timing.}
+\label{fig:timing}
+\end{figure}
+
+\newpage
+\section{Conclusioni}
+
+Il progetto ha portato alla sintesi di un modulo hardware conforme alle specifiche. Le scelte architetturali hanno contribuito a contenere il percorso critico e l'occupazione di area. In particolare, la decisione di percorrere la lista a ritroso durante le operazioni di inserimento ha permesso di ridurre il numero di cicli necessari evitando shift temporanei e sovrascritture ridondanti. Parallelamente, l'adozione del modello a tre processi ha garantito una stesura del codice VHDL priva di \emph{latch} indesiderati. 
+
+Durante l'ottimizzazione è stata valutata la possibilità di far collassare alcuni stati di transizione (\emptylist) o ramificazioni parallele (\readTask, \readFirst), all'interno degli stati precedenti, spostando l'assegnazione dei segnali direttamente sulle transizioni o accorpando le letture in un unico stato generico. Tuttavia, a fronte di un'occupazione logica sulla FPGA trascurabile e di vincoli temporali rispettati, si è optato deliberatamente per una frammentazione semantica della macchina a stati. Questo approccio privilegia maggiore chiarezza e leggibilità del codice.
+
+In sintesi, il componente ha superato le verifiche funzionali e temporali previste, con margini sufficienti a garantire stabilità operativa nelle condizioni di specifica.
+
+\end{document}
