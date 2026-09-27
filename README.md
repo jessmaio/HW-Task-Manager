@@ -1,10 +1,11 @@
-# Progetto Finale Reti Logiche
-## Politecnico di Milano
+# Progetto Finale Reti Logiche 💻
+Politecnico di Milano  
+*Corso di Laurea in Ingegneria Informatica*
 
-**Autore:** Jessica Maio
-**Corso:** Reti Logiche (A.A. 2025-2026)
-**Docente:** Prof. Fabio Salice
-**Valutazione:** 30/30
+**Autore:** Jessica Maio   
+**Progetto Finale del corso** Reti Logiche (A.A. 2025-2026)  
+**Docente:** Prof. Fabio Salice   
+**Valutazione:** 30/30   
 
 ## 📝 Descrizione del Progetto
 Questo repository contiene l'implementazione in VHDL di un modulo hardware sincrono capace di interfacciarsi con una memoria esterna per gestire una lista ordinata di task. Il sistema comunica con l'esterno tramite un protocollo di handshake rigoroso basato sui segnali START e DONE, e implementa un reset asincrono di sicurezza.
